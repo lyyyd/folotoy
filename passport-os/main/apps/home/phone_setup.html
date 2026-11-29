@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4f4f0">
+<title>AI 护照 · 手机设置</title>
+<style>
+:root{--bg:#f4f4f0;--card:#ffffff;--ink:#16191d;--muted:#68707a;--line:rgba(22,25,29,.09);--field:#f1f2ee;--green:#166549;--green-dark:#0f4d37;--tint:#e6f2ec;--error:#b42b23;--stage:#15181e;--r:18px;--r-s:12px;color-scheme:light}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;accent-color:var(--green);-webkit-font-smoothing:antialiased}
+::selection{background:#c5e2d3}:focus-visible{outline:3px solid #3c8d6d;outline-offset:2px}[hidden]{display:none!important}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.shell{max-width:460px;margin:auto;padding:max(10px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:8px;padding:4px 2px 2px;font-weight:700;font-size:14.5px;letter-spacing:.01em}.brand svg{width:24px;height:24px;flex:none;shape-rendering:crispEdges;border-radius:6px}
+.steps{display:flex;list-style:none;padding:0;margin:0 0 0 auto;gap:5px}.steps li{width:18px;height:5px;border-radius:99px;background:#d8dbd4;font-size:0;overflow:hidden;transition:width .2s,background .2s}.steps li.done{background:#8abaa5}.steps li[aria-current=step]{width:28px;background:var(--green)}
+h1{font-size:21px;line-height:1.25;letter-spacing:-.02em;font-weight:750;margin:12px 0 2px;padding:0 2px;text-wrap:balance}h1:focus{outline:none}
+.page-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:10px 0 4px;padding:0 2px}.page-head h1{margin:0;padding:0}.page-head .connection{margin:0}
+.intro{color:var(--muted);font-size:12.5px;margin:0 0 10px;padding:0 2px}
+p{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;margin:9px 0;box-shadow:0 2px 8px rgba(15,23,42,.03)}
+.field+.field{margin-top:10px}
+label,.field-title{display:block;font-size:12px;font-weight:650;color:var(--muted);margin-bottom:4px;letter-spacing:.01em}
+.optional{font-weight:400;margin-left:6px;opacity:.85}
+input[type=text],input[type=password],input[type=number],input:not([type]),select,textarea{width:100%;min-height:42px;border:1px solid transparent;border-radius:10px;padding:9px 12px;background:var(--field);color:var(--ink);font:inherit;line-height:1.35;-webkit-appearance:none;appearance:none;transition:border-color .15s,background .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--green);background:#fff;outline:none}
+input::placeholder,textarea::placeholder{color:#9ca39c}textarea{resize:vertical}
+select{padding-right:36px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2368707a' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row label{margin:0}
+.pair{display:grid;grid-template-columns:2fr 3fr;gap:8px}.pair.even{grid-template-columns:1fr 1fr}.pair.proxy{grid-template-columns:minmax(0,1fr) 84px}.pair.proxy input{min-width:0}.proxy-settings{padding-top:2px}.stack>*+*{margin-top:7px}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{cursor:default;opacity:.52}
+.primary,.secondary{display:block;width:100%;min-height:46px;padding:10px 16px;border:0;border-radius:12px;font-weight:650;font-size:15px}
+.primary{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(22,101,73,.18)}.primary:active{background:var(--green-dark)}
+.secondary{background:var(--tint);color:var(--green)}.secondary+.secondary,.primary+.secondary{margin-top:8px}
+.text-button{background:none;border:0;color:var(--green);padding:4px 0;min-height:34px;font-size:13px;font-weight:600}
+.center{display:block;margin:4px auto 0}
+.password{position:relative}.password input{padding-right:60px}.password button{position:absolute;right:4px;top:2px;height:38px;min-width:52px;border:0;background:none;color:var(--green);font-size:13px;font-weight:600}
+.help{color:var(--muted);font-size:12px;margin-top:5px}.help:empty{display:none}
+.status{font-size:12.5px;margin:8px 2px;overflow-wrap:anywhere}.status:empty{display:none}.status[data-error=true]{color:var(--error)}
+.actions{margin-top:14px}
+.note{text-align:center;color:var(--muted);font-size:11.5px;margin-top:12px}
+.connection{display:inline-flex;align-items:center;gap:5px;background:var(--tint);color:var(--green);font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px 4px 7px;margin:0 0 8px;max-width:100%}.connection svg{width:14px;height:14px;flex:none}.connection span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.group{display:grid;gap:8px;margin:10px 0}
+.group>details{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,.03)}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+.group>details>summary{display:flex;align-items:center;gap:10px;min-height:50px;padding:8px 13px;font-weight:650;font-size:14.5px}
+.group>details>summary small{margin-left:auto;font-size:11.5px;font-weight:500;color:var(--muted);background:var(--field);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.group>details>summary::after{content:"";width:6px;height:6px;border-right:2px solid #9aa1aa;border-bottom:2px solid #9aa1aa;transform:rotate(-45deg);margin:0 2px;flex:none;transition:transform .16s}
+.group>details[open]>summary::after{transform:rotate(45deg)}
+.group>details[open]>summary{border-bottom:1px solid var(--line)}
+.ico{width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--green);display:grid;place-items:center;flex:none}.ico svg{width:17px;height:17px}
+.detail-body{padding:12px 13px 13px}.detail-body>*+*{margin-top:10px}
+.sub>summary{font-size:12.5px;color:var(--green);font-weight:600;padding:2px 0}.sub .detail-body{padding:8px 0 0}
+.download-link{display:block;min-height:44px;padding:10px;border-radius:10px;background:var(--green);color:#fff;text-align:center;text-decoration:none;font-weight:600}.download-link.secondary-link{background:var(--tint);color:var(--green);font-size:13.5px}
+a{color:var(--green)}
+.file-pick{display:block;padding:10px 12px;border:1.5px dashed #bfd1c7;border-radius:12px;background:linear-gradient(180deg,#f8fbf9,#f2f5f2)}.file-pick label{color:var(--ink);margin:0 0 6px}
+.file-pick input,.sub input[type=file]{display:block;width:100%;min-height:38px;font-size:13px;cursor:pointer}
+input::file-selector-button{min-height:34px;border:0;background:var(--green);color:#fff;padding:6px 12px;border-radius:8px;margin-right:8px;font:inherit;font-size:13px;font-weight:600}
+.portrait-presets{border:0;padding:0;margin:0;min-width:0}.portrait-presets legend{font-size:12px;font-weight:650;color:var(--muted);margin-bottom:6px;padding:0}
+.portrait-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.portrait-segments.texture-segments{grid-template-columns:1fr 1fr 1.35fr}.portrait-segments label{position:relative;margin:0;min-width:0;cursor:pointer;color:var(--ink);font-weight:550}.portrait-segments input{position:absolute;opacity:0;width:1px;height:1px}.portrait-segments span{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:3px 5px;font-size:12px;text-align:center;border-radius:9px;background:var(--field);border:1.5px solid transparent;transition:all .15s}.portrait-segments i{width:9px;height:9px;border-radius:99px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}.portrait-segments input:checked+span{color:#fff;background:var(--stage);border-color:var(--stage);font-weight:650}.portrait-segments input:focus-visible+span{outline:3px solid #3c8d6d}
+.crop-stage{margin-top:10px;padding:11px 10px 9px;border-radius:14px;background:linear-gradient(160deg,#1a1d24,#111318);border:1px solid rgba(255,255,255,.08)}
+.crop-layout{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:12px}
+.vp-wrap{position:relative;flex:none}
+#vp{position:relative;width:144px;height:207px;overflow:hidden;border-radius:10px;background:#0d1015;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.35);touch-action:none;cursor:grab}#vp:active{cursor:grabbing}
+#pv{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;user-select:none;max-width:none}
+.vp-guide{position:absolute;inset:8px;border:1px dashed rgba(255,255,255,.24);border-radius:6px;pointer-events:none}
+.device-card{flex:none;width:114px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 8px;border-radius:12px;background:#20242d;border:1px solid rgba(255,255,255,.1)}
+.device-bar{width:100%;display:flex;align-items:center;gap:4px;font-size:9px;font-weight:700;letter-spacing:.08em;color:#8e97a4}.device-bar i{width:5px;height:5px;border-radius:50%;background:#34d399;flex:none}
+#binc{width:96px;height:138px;border-radius:5px;background:#07170f;image-rendering:pixelated;box-shadow:0 0 0 1px rgba(255,255,255,.1);transition:opacity .12s}#binc.is-pending{opacity:.62}
+.stage-hint{text-align:center;color:#939dab;font-size:11px;margin-top:8px;letter-spacing:.02em}
+.device-cap{margin:0;font-size:11px;color:#aeb7c2;font-weight:500}
+.caption{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin:0}
+.controls-card{margin-top:10px;padding:10px 12px;border-radius:13px;background:var(--field);border:1px solid var(--line);display:grid;gap:8px}
+.slider{display:grid;grid-template-columns:34px minmax(0,1fr) 68px;align-items:center;gap:8px;margin:0}.slider.is-muted{opacity:.48}.slider .caption{margin:0;text-align:left;color:var(--ink);font-size:12.5px}.slider-value{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px}.slider-value input{width:50px;min-height:30px;padding:2px 5px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}.slider-unit{font-size:11.5px;color:var(--muted);width:11px}
+.slider input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.slider input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:#d6dad2}
+.slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--green);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.slider input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#d6dad2;border:0}
+.slider input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--green);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.slider-ticks{display:none}
+.check{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:500;font-size:13px;margin:0;padding-top:6px;border-top:1px solid var(--line);min-height:30px;cursor:pointer}.check input{width:17px;height:17px;margin:0;accent-color:var(--green)}
+@media(max-width:340px){.crop-stage{padding:9px 6px}.crop-layout{gap:8px}}
+#sharec{display:block;width:150px;height:200px;margin:0 auto;border-radius:8px;background:#fff;border:1px solid var(--line)}
+.saved{font-size:12.5px;color:var(--muted)}
+.card-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.card-thumb{width:54px;height:72px;object-fit:contain;background:var(--field);border-radius:6px;flex-shrink:0}.card-meta{flex:1;min-width:0}.card-meta p{margin:0 0 6px;font-size:13px;color:var(--muted)}.card-actions{display:flex;flex-wrap:wrap;gap:6px}.card-actions button{min-height:34px;padding:4px 10px;font-size:13px;border:0;border-radius:8px;background:var(--field);color:var(--ink)}.card-actions .remove{color:var(--error)}.card-empty{color:var(--muted);font-size:13px}
+.success-mark{width:64px;height:64px;color:var(--green);margin:40px 0 0}
+.recap strong{display:block;font-size:20px;font-weight:650;overflow-wrap:anywhere}.recap span{color:var(--muted);font-size:14px}
+@media(min-width:760px){.shell{padding-top:36px}}
+@media(prefers-reduced-motion:no-preference){.primary,.secondary{transition:background .15s ease-out}}
+</style>
+</head>
+<body><main class="shell">
+<header class="brand"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#1f5c3f" d="M3 1h10v1h1v12h-1v1H3v-1H2V2h1z"/><path fill="#e6efe6" d="M5 4h6v1h1v4h-1v1H5V9H4V5h1z"/><path fill="#1f5c3f" d="M6 6h1v1H6zm3 0h1v1H9zM5 12h6v1H5z"/></svg>AI 护照
+<ol class="steps" aria-label="设置进度"><li id="progress1" aria-current="step">1 连接网络</li><li id="progress2">2 个人资料</li><li id="progress3">3 完成</li></ol></header>
+
+<section id="step1" aria-labelledby="title1">
+<h1 id="title1" tabindex="-1">连接 Wi-Fi</h1>
+<p class="intro">仅支持 2.4 GHz · iPhone 热点请开启“最大兼容性”</p>
+<div class="card">
+<div class="field"><div class="row"><label for="network">网络</label><button class="text-button" id="refresh" type="button">刷新列表</button></div>
+<select id="network"><option value="">正在寻找网络…</option></select><p id="scanStatus" class="help" role="status" aria-live="polite">正在扫描附近的 2.4 GHz Wi-Fi…</p></div>
+<div class="field" id="manualField" hidden><label for="ssid">网络名称</label><input id="ssid" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="完整输入 Wi-Fi 名称"></div>
+<div class="field"><label for="password">密码</label><div class="password"><input id="password" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="Wi-Fi 密码"><button id="showPassword" type="button" aria-label="显示 Wi-Fi 密码">显示</button></div><p class="help" id="passwordHelp"></p></div>
+<div class="field" id="savedField" hidden><label for="savedNetwork">已保存的 Wi-Fi</label><select id="savedNetwork"><option value="">自动选择附近已保存的网络</option></select></div>
+</div>
+<button class="text-button" id="manualToggle" type="button" aria-expanded="false">找不到网络？手动输入</button>
+<div id="networkStatus" class="status" role="status" aria-live="polite">正在读取设备状态…</div>
+<div class="actions"><button id="connect" class="primary" type="button" disabled>连接并继续</button><button id="reuse" class="secondary" type="button" hidden>连接已保存的 Wi-Fi</button><button id="keepSaved" class="text-button center" type="button" hidden>暂不联网，只修改资料</button></div>
+<p class="note">手机提示“无互联网”时，选择继续使用此网络</p>
+</section>
+
+<section id="step2" aria-labelledby="title2" hidden>
+<div class="page-head"><h1 id="title2" tabindex="-1">个人资料</h1><div class="connection"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.8"/><path d="m6 10 3 3 5-6" stroke="currentColor" stroke-width="1.8"/></svg><span id="connectionSummary">网络已就绪</span></div></div>
+<p class="intro">以下均可选填，以后也能修改</p>
+<div class="card">
+<div class="field"><label for="name">名字</label><input id="name" type="text" maxlength="9" autocomplete="nickname" placeholder="显示在首页"></div>
+<div class="field"><label for="sig">签名</label><input id="sig" type="text" maxlength="30" placeholder="一句话介绍自己"></div>
+</div>
+<div class="card">
+<div class="field"><label for="city">城市<span class="optional">用于天气和收音机</span></label>
+<div class="stack"><button id="locate" type="button" class="secondary" data-helper="" aria-describedby="locationHelp">使用手机当前位置</button><p id="locationHelp" class="vh">允许定位后自动匹配附近城市</p><p id="locationStatus" class="status" role="status" aria-live="polite"></p>
+<details id="locationFallback" class="sub" hidden><summary>定位结果没有返回？</summary><div class="detail-body"><label for="locationCode">粘贴定位结果</label><input id="locationCode" type="text" maxlength="100" autocomplete="off" spellcheck="false" placeholder="PPOS:纬度,经度,精度"><button id="importLocation" class="secondary" type="button">使用这个位置</button></div></details>
+<div class="pair"><select id="province" aria-label="筛选省份"><option value="">全部省份</option></select><input id="citySearch" type="text" maxlength="30" placeholder="搜索城市" autocomplete="off" aria-label="搜索城市或区县"></div>
+<select id="city"><option value="">暂不设置城市</option></select></div>
+<p id="cityStatus" class="help" role="status" aria-live="polite">正在读取城市目录…</p></div>
+<div id="customCityFields" hidden><div class="field stack"><input id="customCity" type="text" maxlength="15" placeholder="城市或区县名称" aria-label="自定义城市或区县名称"><select id="customRegion" aria-label="所在省份"><option value="">暂不设置省份</option></select><input id="customRadioCity" type="text" maxlength="15" placeholder="收音机城市（留空同上）" aria-label="收音机城市"><div class="pair even"><input id="customLat" type="text" inputmode="decimal" maxlength="15" placeholder="纬度" aria-label="纬度"><input id="customLon" type="text" inputmode="decimal" maxlength="15" placeholder="经度" aria-label="经度"></div><p class="help">经纬度可从地图获取，留空则只设置收音机城市</p></div></div>
+<button id="retryCities" type="button" class="text-button" hidden>重新加载城市</button>
+</div>
+
+<div class="group">
+<details id="portraitSection"><summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-7 8-7s7 2.5 8 7"/></svg></span>首页人像<small id="avatarState">可稍后上传</small></summary><div class="detail-body">
+<div class="file-pick"><label for="file">选择一张清晰的人像</label><input type="file" id="file" name="portrait" accept="image/*" aria-describedby="avatarPickerHelp"></div>
+<details class="sub picker-help"><summary>选图没有反应？</summary><div class="detail-body"><label for="fileFallback">从文件选择</label><input type="file" id="fileFallback" name="portraitFile" aria-describedby="avatarPickerHelp"><p id="avatarPickerHelp" class="help">支持 JPEG、PNG。仍打不开时，用系统浏览器访问 192.168.4.1</p></div></details>
+<div id="photoTools" class="photo-tools" hidden>
+<fieldset class="portrait-presets"><legend>风格</legend><div class="portrait-segments" id="portraitStyles"></div></fieldset>
+<fieldset class="portrait-presets" id="portraitTextureRow" hidden><legend>效果</legend><div class="portrait-segments texture-segments">
+<label><input type="radio" name="portraitTexture" id="portraitTextureDot" value="1"><span>点阵</span></label>
+<label><input type="radio" name="portraitTexture" id="portraitTextureFlat" value="2"><span>平涂</span></label>
+<label><input type="radio" name="portraitTexture" id="portraitTextureHybrid" value="3" checked><span>平涂＋点阵</span></label>
+</div></fieldset>
+<div class="crop-stage"><div class="crop-layout"><div class="vp-wrap"><div id="vp"><img id="pv" alt="人像取景预览"><div class="vp-guide" aria-hidden="true"></div></div></div><div class="device-card"><div class="device-bar"><i></i><span>PASSPORT</span></div><canvas id="binc" width="96" height="138" aria-label="设备人像预览"></canvas><p class="device-cap">设备实效</p></div></div><p class="stage-hint">拖动或双指缩放 · 松手刷新</p></div>
+<div class="controls-card">
+<div class="slider"><label for="zm" class="caption">缩放</label><input type="range" id="zm" min="100" max="400" step="10" value="100"><span class="slider-value"><input type="number" id="zmValue" min="100" max="400" step="10" value="100" inputmode="numeric" aria-label="缩放数值"><span class="slider-unit">%</span></span><div class="slider-ticks" id="zmTicks" aria-hidden="true"></div></div>
+<div class="slider"><label for="portraitBrightness" class="caption">明暗</label><input type="range" id="portraitBrightness" min="-48" max="48" step="8" value="0"><span class="slider-value"><input type="number" id="portraitBrightnessValue" min="-48" max="48" step="8" value="0" inputmode="numeric" aria-label="明暗数值"><span class="slider-unit"></span></span><div class="slider-ticks" id="portraitBrightnessTicks" aria-hidden="true"></div></div>
+<div class="slider" id="portraitColorRow"><label for="portraitColor" class="caption">颜色</label><input type="range" id="portraitColor" min="0" max="100" step="10" value="100"><span class="slider-value"><input type="number" id="portraitColorValue" min="0" max="100" step="10" value="100" inputmode="numeric" aria-label="颜色保留度"><span class="slider-unit">%</span></span><div class="slider-ticks" id="portraitColorTicks" aria-hidden="true"></div></div>
+<label class="check"><input type="checkbox" id="portraitBackground"> 去除纯色背景</label>
+</div></div>
+<p id="avatarStatus" class="status" role="status"></p></div></details>
+
+<details id="cardSection"><summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14.5 10h3.5M14.5 13.5h3.5"/></svg></span>随身名片<small id="shareState">最多 6 张</small></summary><div class="detail-body">
+<p class="help">首页按上键查看 · 建议 3:4 比例</p>
+<div class="file-pick"><label for="shareFile" id="sharePickLabel">一次添加多张图片（最多 6 张）</label><input type="file" id="shareFile" name="card" multiple aria-describedby="shareBatchHelp"><p id="shareBatchHelp" class="help">长按图片可多选 · JPEG / PNG / WebP</p></div>
+<details class="sub picker-help"><summary>改用相册选择</summary><div class="detail-body"><label for="shareFileFallback">从相册添加</label><input type="file" id="shareFileFallback" name="cardPhotos" accept="image/*" multiple aria-describedby="sharePickerHelp"><p id="sharePickerHelp" class="help">相册只能单选时，请用上面的文件入口</p></div></details><input type="file" id="shareReplace" name="cardReplacement" hidden aria-hidden="true">
+<p id="shareStatus" class="status" role="status" aria-live="polite"></p><p id="cardUsage" class="saved" role="status"></p><div id="cardList" aria-label="名片图片列表"></div><canvas id="sharec" width="240" height="320" aria-label="彩色名片预览" hidden></canvas></div></details>
+
+<details id="voiceSection"><summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span>电脑语音输入<small>Windows</small></summary><div class="detail-body">
+<p class="help">电脑打开链接去配置即可使用。</p>
+<button class="secondary" id="copyVoiceTutorial" type="button">复制教程链接</button>
+<input id="voiceTutorialLink" aria-label="教程链接" readonly hidden value="https://github.com/manchunx7-bit/passport-os">
+<p id="voiceCopyStatus" class="status" role="status" aria-live="polite"></p>
+</div></details>
+
+<details id="museSection"><summary><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M12 6.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor" stroke="none"/></svg></span>Muse 助手<small id="museState">可选配置</small></summary><div class="detail-body">
+<p class="help">需要 Muse 账号和 SDK Token（在 gadgets.muse.ai 申请）。保存后，在手机 Muse 中添加设备。<a href="https://github.com/manchunx7-bit/ai-passport-muse" target="_blank" rel="noopener noreferrer">查看教程</a></p>
+<p id="museSaved" class="saved" role="status">正在读取设备中的 Muse 配置…</p>
+<div><label for="museToken">SDK Token</label><input id="museToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="63" placeholder="mgst_…" aria-describedby="museSaved" disabled></div>
+<div class="proxy-settings"><p class="field-title">电脑代理（可选）</p><div class="pair proxy"><div><label for="museProxyHost">电脑 IP</label><input id="museProxyHost" inputmode="decimal" autocomplete="off" maxlength="15" placeholder="192.168.1.20" aria-label="电脑代理 IP"></div><div><label for="museProxyPort">端口</label><input id="museProxyPort" type="number" min="1" max="65535" inputmode="numeric" placeholder="7897" aria-label="代理端口"></div></div><p class="help">清空 IP 后保存即切回直连</p></div>
+<button id="useSavedMuse" type="button" class="secondary" hidden>使用已保存配置</button><button id="retryMuse" type="button" class="text-button" hidden>重新读取配置</button>
+<button id="saveMuse" type="button" class="secondary" disabled>保存 Muse 配置</button><p id="museStatus" class="status" role="status" aria-live="polite"></p></div></details>
+</div>
+
+<div id="saveStatus" class="status" role="status" aria-live="polite"></div>
+<div class="actions"><button id="save" class="primary" type="button">保存并完成</button><button id="back" class="text-button center" type="button">返回网络设置</button></div>
+</section>
+
+<section id="step3" class="complete" aria-labelledby="title3" hidden>
+<svg class="success-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#e6efe6"/><path d="m20 32 8 8 16-17" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h1 id="title3" tabindex="-1">设置完成</h1>
+<div class="card recap"><strong id="doneName">AI 护照</strong><span id="doneSummary">资料已保存</span></div>
+<p class="intro">设备即将回到首页，手机可切回常用 Wi-Fi。<br>以后修改：设备“设置 → 手机设置”</p>
+</section>
+</main>
+<script>
+'use strict';
+// The page is served gzipped from flash; the per-window API token arrives as a cookie.
+if(!window.__T)window.__T=(document.cookie.match(/(?:^|;\s*)pt=(\d+)/)||[])[1]||'';
+const $=id=>document.getElementById(id);
+const say=(id,text,error=false)=>{const el=$(id);el.textContent=text;el.dataset.error=String(error)};
+const bytes=s=>new TextEncoder().encode(s).length;
+let page=1,manual=false,busy=false,hasSaved=false,verified=false,pollTimer=null,polls=0;
+let scanTimer=null,scanRound=0,scanning=false;
+// Directory is served from this device, including while the phone has no Internet.
+let cities=[],loadedProfile={},cityCatalogLoaded=false;
+let locatedProfile=null,locationRequest=null,locationTimer=null,locationGeneration=0;
+const provinces=['北京','天津','河北','山西','内蒙古','辽宁','吉林','黑龙江','上海','江苏','浙江','安徽','福建','江西','山东','河南','湖北','湖南','广东','广西','海南','重庆','四川','贵州','云南','西藏','陕西','甘肃','青海','宁夏','新疆','香港','澳门','台湾'];
+for(const p of provinces){$('province').add(new Option(p,p));$('customRegion').add(new Option(p,p))}
+function cityOption(c){return new Option(c[1]+' · '+c[4]+(c[5]!==c[1]?' / '+c[5]:''),c[0])}
+function filterCities(){const selected=$('city').value,region=$('province').value,query=$('citySearch').value.trim();const matches=cities.filter(c=>(!region||c[4]===region)&&(!query||c[1].includes(query)||c[5].includes(query)));const visible=matches.slice(0,200),options=[new Option('暂不设置城市','')];for(const c of visible)options.push(cityOption(c));const current=cities.find(c=>c[0]===selected);if(current&&!visible.includes(current))options.push(new Option('已选择：'+current[1]+' · '+current[4],current[0]));const saved=selected==='__saved'&&loadedProfile.city;if(saved)options.push(new Option('已保存：'+loadedProfile.city,'__saved'));options.push(new Option('自定义城市或区县','__custom'));$('city').replaceChildren(...options);$('city').value=current?selected:saved?'__saved':selected==='__custom'?'__custom':'';$('retryCities').hidden=cityCatalogLoaded;say('cityStatus',cityCatalogLoaded?(matches.length?'找到 '+matches.length+' 个地点，共 '+cities.length+' 个。'+(matches.length>200?'显示前 200 个，请筛选省份或搜索。':''):'没有找到匹配地点。可选择“自定义城市或区县”。'):'城市目录未能读取，已有城市信息会保留。请重新加载。')}
+function selectCity(){const custom=$('city').value==='__custom';$('customCityFields').hidden=!custom;if(custom&&!$('customRegion').value)$('customRegion').value=$('province').value}
+$('province').onchange=filterCities;$('citySearch').oninput=filterCities;$('city').onchange=()=>{cancelLocation();locatedProfile=null;say('locationStatus','');selectCity()};
+async function loadCities(){try{const list=await api('/api/cities');if(!Array.isArray(list)||!list.length)throw new Error('invalid directory');cities=list;cityCatalogLoaded=true}catch(e){cityCatalogLoaded=false}filterCities()}
+function restoreCity(profile){cancelLocation();locatedProfile=null;loadedProfile=profile;$('citySearch').value='';$('province').value=profile.region||'';filterCities();const known=cities.filter(c=>c[1]===profile.city&&(!profile.region||c[4]===profile.region));const closest=known.find(c=>Math.abs(c[2]-Number(profile.lat))<.02&&Math.abs(c[3]-Number(profile.lon))<.02)||(!profile.lat&&!profile.lon&&known.length===1?known[0]:null);if(closest){$('province').value=closest[4];filterCities();if(!Array.from($('city').options).some(o=>o.value===closest[0]))$('city').add(cityOption(closest));$('city').value=closest[0];if(validPosition(Number(profile.lat),Number(profile.lon),0)&&profile.lat&&profile.lon)locatedProfile={id:closest[0],lat:profile.lat,lon:profile.lon}}else if(profile.city&&!cityCatalogLoaded){if(!Array.from($('city').options).some(o=>o.value==='__saved'))$('city').add(new Option('已保存：'+profile.city,'__saved'));$('city').value='__saved'}else if(profile.city){$('city').value='__custom';for(const [id,key] of [['customCity','city'],['customRegion','region'],['customRadioCity','radio_city'],['customLat','lat'],['customLon','lon']])$(id).value=profile[key]||''}else $('city').value='';selectCity()}
+$('retryCities').onclick=async()=>{const saved=$('city').value==='__saved';$('retryCities').disabled=true;try{await loadCities();if(saved&&$('city').value==='__saved')restoreCity(loadedProfile)}finally{$('retryCities').disabled=false}};
+function selectedCityProfile(){if($('city').value==='__saved')return Object.fromEntries(['city','lat','lon','region','radio_city','country_code'].map(key=>[key,loadedProfile[key]||'']));const chosen=cities.find(c=>c[0]===$('city').value);if(chosen){const position=locatedProfile?.id===chosen[0]?locatedProfile:null;return {city:chosen[1],lat:position?.lat||String(chosen[2]),lon:position?.lon||String(chosen[3]),region:chosen[4],radio_city:chosen[5],country_code:chosen[6]}}if($('city').value!=='__custom')return {city:'',lat:'',lon:'',region:'',radio_city:'',country_code:''};const city=$('customCity').value.trim(),region=$('customRegion').value,radio_city=$('customRadioCity').value.trim()||city,lat=$('customLat').value.trim(),lon=$('customLon').value.trim();if(!city)throw new Error('请填写自定义城市名称。');const decimal=v=>/^[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)$/.test(v);if((lat||lon)&&(!decimal(lat)||!decimal(lon)||Math.abs(Number(lat))>90||Math.abs(Number(lon))>180))throw new Error('请填写有效的纬度与经度；纬度在 -90 到 90、经度在 -180 到 180 之间。');const country_code=({香港:'HK',澳门:'MO',台湾:'TW'})[region]||'CN';return {city,lat,lon,region,radio_city,country_code}}
+function validPosition(lat,lon,accuracy){return [lat,lon,accuracy].every(v=>typeof v==='number'&&Number.isFinite(v))&&Math.abs(lat)<=90&&Math.abs(lon)<=180&&accuracy>=0}
+function distanceKm(lat,lon,c){const rad=Math.PI/180,a=Math.sin((c[2]-lat)*rad/2)**2+Math.cos(lat*rad)*Math.cos(c[2]*rad)*Math.sin((c[3]-lon)*rad/2)**2;return 12742*Math.asin(Math.min(1,Math.sqrt(a)))}
+function applyPhonePosition(lat,lon,accuracy){if(!validPosition(lat,lon,accuracy))throw new Error('定位结果无效，请重新定位。');if(accuracy>50000)throw new Error('定位范围太大，请开启精确位置后重试，或手动选择城市。');if(!cityCatalogLoaded||!cities.length)throw new Error('城市目录尚未读到，请刷新后再定位；也可手动填写城市与经纬度。');let nearest=null,distance=Infinity;for(const c of cities){const km=distanceKm(lat,lon,c);if(km<distance){distance=km;nearest=c}}if(distance>100)throw new Error('此位置附近没有目录地点，请手动填写所在城市。');$('province').value=nearest[4];$('citySearch').value='';filterCities();if(!Array.from($('city').options).some(o=>o.value===nearest[0]))$('city').add(cityOption(nearest));$('city').value=nearest[0];selectCity();locatedProfile={id:nearest[0],lat:lat.toFixed(6),lon:lon.toFixed(6)};say('locationStatus','附近地点：'+nearest[4]+' / '+nearest[5]+(nearest[1]!==nearest[5]?' / '+nearest[1]:'')+'。定位精度约 '+Math.ceil(accuracy)+' 米，请核对城市后保存；天气使用手机经纬度。');return nearest}
+function cancelLocation(){locationGeneration++;clearTimeout(locationTimer);locationTimer=null;if(locationRequest){clearTimeout(locationRequest.timer);locationRequest=null}$('locate').disabled=false}
+function locationFailure(code){return ({1:'未获得定位权限，请在浏览器或手机设置中允许位置访问，或手动选择城市。',2:'暂时无法获取位置，请开启手机定位后重试，或手动选择城市。',3:'定位等待超时，请移到信号较好的位置后重试，或手动选择城市。'})[code]||'定位未成功，请重试或手动选择城市。'}
+function locationHelper(){try{const url=new URL($('locate').dataset.helper);return url.protocol==='https:'&&!url.username&&!url.password?url:null}catch(e){return null}}
+function locatePhone(){cancelLocation();const generation=locationGeneration;if(window.isSecureContext&&navigator.geolocation){$('locate').disabled=true;say('locationStatus','正在获取位置，请允许浏览器访问手机位置…');const timer=locationTimer=setTimeout(()=>{if(generation===locationGeneration){cancelLocation();say('locationStatus',locationFailure(3),true)}},45000);navigator.geolocation.getCurrentPosition(position=>{if(generation!==locationGeneration)return;clearTimeout(timer);cancelLocation();try{applyPhonePosition(position.coords.latitude,position.coords.longitude,position.coords.accuracy)}catch(e){say('locationStatus',e.message,true)}},error=>{if(generation!==locationGeneration)return;clearTimeout(timer);cancelLocation();say('locationStatus',locationFailure(error.code),true)},{enableHighAccuracy:true,timeout:20000,maximumAge:60000});return}const helper=locationHelper();if(!helper){say('locationStatus','当前设备热点页面无法调用手机定位，联网定位入口尚未启用。请先手动选择城市。',true);return}const random=new Uint8Array(16);window.crypto.getRandomValues(random);const request=Array.from(random,b=>b.toString(16).padStart(2,'0')).join('');helper.hash=new URLSearchParams({origin:window.location.origin,request}).toString();const popup=window.open(helper.href,'passport-location');if(!popup){say('locationStatus','定位页未能打开，请允许浏览器打开新窗口后重试。',true);return}$('locationFallback').hidden=false;const timer=setTimeout(()=>{if(locationRequest?.request===request){cancelLocation();say('locationStatus','尚未收到定位结果，请返回定位页重试，或复制结果到此页。',true)}},180000);locationRequest={request,popup,origin:helper.origin,timer};$('locate').disabled=true;say('locationStatus','已打开手机定位页。请保持此页打开；定位页需要联网，返回保存时请连接设备热点。')}
+function receiveLocation(event){const job=locationRequest,data=event.data;if(!job||event.source!==job.popup||event.origin!==job.origin||data?.type!=='passport-position'||data.request!==job.request)return;cancelLocation();try{applyPhonePosition(data.lat,data.lon,data.accuracy)}catch(e){say('locationStatus',e.message,true)}}
+$('locate').onclick=locatePhone;window.addEventListener('message',receiveLocation);
+// Keep the unconfigured HTTPS handoff out of the offline device flow.
+const canLocate=Boolean((window.isSecureContext&&navigator.geolocation)||locationHelper());$('locate').hidden=!canLocate;$('locationHelp').hidden=!canLocate;
+$('importLocation').onclick=()=>{const match=$('locationCode').value.trim().match(/^PPOS:([+-]?\d+(?:\.\d+)?),([+-]?\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/);if(!match){say('locationStatus','请完整粘贴定位页生成的结果，以 PPOS: 开头。',true);return}try{applyPhonePosition(Number(match[1]),Number(match[2]),Number(match[3]));cancelLocation()}catch(e){say('locationStatus',e.message,true)}};
+async function api(path,body){
+ const controller=new AbortController();
+ // Avatar retries may include two socket waits; keep the client deadline outside them.
+ const timer=setTimeout(()=>controller.abort(),path==='/api/avatar'?20000:12000);
+ const options={cache:'no-store',signal:controller.signal};
+ if(body!==undefined){options.method='POST';options.body=body instanceof Uint8Array||body instanceof Blob?body:JSON.stringify(body);if(typeof options.body==='string')options.headers={'Content-Type':'application/json'}}
+ let r,j={};
+ try{
+  r=await fetch(path+(path.includes('?')?'&':'?')+'t='+encodeURIComponent(window.__T||''),options);
+  try{j=await r.json()}catch(e){if(controller.signal.aborted)throw e}
+ }catch(e){e.path=path;throw e}finally{clearTimeout(timer)}
+ if(!r.ok){
+  const errors={
+   unauthorized:'设置页面已失效，请刷新后重试。',saved_not_found:'附近暂未发现可用的已保存网络。请选择指定网络重试，或只修改个人资料。',
+   network_required:'请先连接 Wi-Fi，再完成设置。',busy:'正在处理连接，请稍等。',credentials:'请检查网络名称与密码长度。',
+   storage_full:'设备存储空间不足，请先移除不需要的图片并保存，再添加新图片。',card_image:'图片格式不符合要求，请重新选择并压缩。',card_order:'图片列表未能保存，请重试。',
+   avatar_size:'头像数据长度不匹配，请刷新设置页并重新选择图片。',avatar_recv:'头像传输中断，请保持连接设备热点后重试。',
+   avatar_store:j.code==='ESP_ERR_NO_MEM'?'设备内存不足，头像未保存，请稍后重试。':'头像未能写入设备，原头像已保留。请重试；若持续失败，请反馈此提示。'
+  };
+  const error=new Error(errors[j.error]||'设备未能保存，请重试。');
+  error.code=j.error||'rejected';error.deviceCode=j.code||'';error.path=path;throw error;
+ }
+ return j;
+}
+function step(n){page=n;if(n!==1)clearTimeout(scanTimer);for(let i=1;i<=3;i++){ $('step'+i).hidden=i!==n;const p=$('progress'+i);if(i===n)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current');p.classList.toggle('done',i<n)}$('title'+n).focus({preventScroll:true});window.scrollTo(0,0)}
+function lockNetwork(lock){busy=lock;if(lock)clearTimeout(scanTimer);for(const id of ['connect','reuse','keepSaved','refresh','network','savedNetwork','ssid','password','manualToggle'])$(id).disabled=lock;$('network').disabled=lock||manual;$('connect').textContent=lock?'正在连接…':'连接并继续'}
+function networkReady(text){verified=true;lockNetwork(false);$('password').value='';$('connectionSummary').textContent=text;step(2)}
+async function scan(reset=true){
+ if(scanning||busy||page!==1)return;
+ clearTimeout(scanTimer);if(reset)scanRound=0;scanRound++;scanning=true;
+ $('refresh').disabled=true;$('refresh').textContent='扫描中…';
+ say('scanStatus','正在扫描附近的 2.4 GHz Wi-Fi…');
+ let retry=false;
+ try{
+  const list=await api('/api/networks');
+  if(busy||page!==1)return;
+  if(!Array.isArray(list))throw new Error('invalid networks');
+  if(list.length){
+   const old=$('network').value,previous=$('network').selectedOptions[0];
+   $('network').replaceChildren(new Option('请选择 Wi-Fi',''));
+   for(const ap of list){const opt=new Option(ap.ssid+(ap.secure?'':'（无需密码）'),ap.ssid);opt.dataset.secure=String(ap.secure);$('network').add(opt)}
+   if(old){if(!list.some(ap=>ap.ssid===old)&&previous)$('network').add(previous);$('network').value=old}
+   say('scanStatus','已找到 '+list.length+' 个网络 · 仅支持 2.4 GHz');
+  }else{
+   retry=scanRound<10;
+   if(!$('network').value)$('network').replaceChildren(new Option(retry?'正在寻找网络…':'暂未找到网络，可刷新或手动输入',''));
+   say('scanStatus',retry?'正在等待扫描结果，列表会自动更新…':'暂未发现网络。可刷新列表，或手动输入 2.4 GHz 网络名称。');
+  }
+ }catch(e){
+  retry=scanRound<3;
+  if(!$('network').value)$('network').replaceChildren(new Option('连接热点后重试，或手动输入',''));
+  say('scanStatus',retry?'正在重新读取网络列表…':'暂时无法读取列表。请确认仍连接设备热点，再点刷新。',true);
+ }finally{
+  scanning=false;$('refresh').disabled=busy;$('refresh').textContent='刷新列表';
+  if(retry&&!busy&&!manual&&page===1)scanTimer=setTimeout(()=>scan(false),1500);
+ }
+}
+$('refresh').onclick=()=>scan();
+$('manualToggle').onclick=()=>{manual=!manual;$('manualField').hidden=!manual;$('manualToggle').setAttribute('aria-expanded',String(manual));$('manualToggle').textContent=manual?'返回附近的网络':'找不到网络？手动输入';$('network').disabled=manual;if(manual)$('ssid').focus()};
+$('network').onchange=()=>{const open=$('network').selectedOptions[0]?.dataset.secure==='false';$('passwordHelp').textContent=open?'开放网络，无需密码':'';if(open)$('password').value=''};
+$('showPassword').onclick=()=>{const visible=$('password').type==='password';$('password').type=visible?'text':'password';$('showPassword').textContent=visible?'隐藏':'显示';$('showPassword').setAttribute('aria-label',visible?'隐藏 Wi-Fi 密码':'显示 Wi-Fi 密码')};
+async function poll(){polls++;try{const state=await api('/api/setup');if(state.finishing){step(3);return}if(state.state==='connected'){networkReady('已连接 '+state.ssid);return}if(state.state==='failed'){lockNetwork(false);say('networkStatus','连接未成功。请检查密码、路由器是否开启，以及是否为 2.4 GHz 网络，然后重试。',true);return}say('networkStatus','正在连接'+(state.ssid?' '+state.ssid:' Wi-Fi')+'，请保持连接设备热点。')}catch(e){say('networkStatus','连接过程中热点可能短暂断开。请重新连接设备热点，此页面会继续检查。',true)}if(polls<180)pollTimer=setTimeout(poll,1500);else{lockNetwork(false);say('networkStatus','暂时联系不到设备。请连接设备热点后刷新页面，查看连接结果。',true)}}
+async function connect(saved=false){const ssid=manual?$('ssid').value:$('network').value,password=$('password').value;if(!saved){if(!ssid||bytes(ssid)>32){say('networkStatus','请选择 Wi-Fi，或输入不超过 32 字节的网络名称。',true);return}const n=bytes(password);if(n!==0&&(n<8||n>63)&&!/^[0-9a-fA-F]{64}$/.test(password)){say('networkStatus','Wi-Fi 密码通常为 8–63 字节，请检查后重试。',true);return}}clearTimeout(pollTimer);polls=0;verified=false;lockNetwork(true);say('networkStatus','正在连接，稍后会自动进入个人资料。');try{await api('/api/connect',{...(saved?{saved:true,ssid:$('savedNetwork').value}:{ssid,password}),epoch:Math.floor(Date.now()/1000),tz_minutes:-new Date().getTimezoneOffset()});}catch(e){if(e.code&&e.code!=='busy'){lockNetwork(false);say('networkStatus',e.message,true);return}say('networkStatus','正在确认设备是否已收到请求，请保持热点连接。')}pollTimer=setTimeout(poll,1000)}
+$('connect').onclick=()=>connect();$('reuse').onclick=()=>connect(true);$('keepSaved').onclick=()=>{$('connectionSummary').textContent='仅修改资料，完成后自动重连已保存网络';step(2)};$('back').onclick=()=>step(1);
+let museConfigured=false,musePaired=false,museSaving=false,museLoaded=false,museLoading=null,museProxyEdited=false;
+let savedMuseHost='',savedMusePort=0;
+function lockMuse(){for(const id of ['saveMuse','useSavedMuse','retryMuse','museToken','museProxyHost','museProxyPort'])$(id).disabled=museSaving||!!museLoading}
+function applyMuseConfig(m,restore=false){
+ if(typeof m.token_set!=='boolean'||typeof m.paired!=='boolean'||typeof m.proxy_host!=='string'||!Number.isInteger(m.proxy_port))throw new Error('invalid Muse configuration');
+ museConfigured=m.token_set;musePaired=m.paired;savedMuseHost=m.proxy_host;savedMusePort=m.proxy_port;museLoaded=true;
+ $('museState').textContent=musePaired?'已配对':museConfigured?'已保存，待配对':'可选配置';
+ $('museSaved').textContent=(museConfigured?'Token 已保存，无需重新填写':'尚未保存 Token')+' · '+(savedMuseHost?'电脑代理 '+savedMuseHost+':'+savedMusePort:'直连，不使用电脑代理');
+ $('museToken').placeholder=museConfigured?'已保存，留空沿用；填写新 Token 可更换':'mgst_…';
+ $('useSavedMuse').hidden=!museConfigured;$('retryMuse').hidden=true;
+ if(restore||!museProxyEdited){$('museProxyHost').value=savedMuseHost;$('museProxyPort').value=savedMusePort||'';museProxyEdited=false}
+}
+for(const id of ['museProxyHost','museProxyPort'])$(id).oninput=()=>{museProxyEdited=true};
+function pendingMuseConfig(){
+ const host=$('museProxyHost').value.trim(),port=host?Number($('museProxyPort').value):0;
+ return !!$('museToken').value.trim() || (museLoaded && (host!==savedMuseHost || port!==savedMusePort)) || (!museLoaded && !!host);
+}
+async function saveMuseConfig(onlyPending=false){
+ if(museSaving)throw new Error('Muse 配置正在保存，请稍等后再完成设置。');
+ if(onlyPending&&!pendingMuseConfig())return;
+ if(museLoading)await museLoading;
+ if(!museLoaded&&!await loadMuse())throw new Error('请先重新读取已保存的 Muse 配置，再保存。');
+ if(museSaving)throw new Error('Muse 配置正在保存，请稍等后再完成设置。');
+ const token=$('museToken').value.trim(),host=$('museProxyHost').value.trim(),port=host?Number($('museProxyPort').value):0;
+ if(token&&!/^mgst_[!-~]{7,58}$/.test(token))throw new Error('请填写官方发放的 mgst_ 开头 SDK Token。');
+ if(!token&&!museConfigured)throw new Error('首次使用 Muse 请填写 SDK Token。');
+ if(host&&(!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host)||host.split('.').some(n=>Number(n)>255)||Number(host.split('.')[0])===127||Number(host.split('.')[0])===0||Number(host.split('.')[0])>=224||Number(host.split('.').at(-1))===255||!Number.isInteger(port)||port<1||port>65535))throw new Error('请填写电脑局域网 IPv4 地址和有效端口。');
+ museSaving=true;lockMuse();
+ try{
+  const config={proxy_host:host,proxy_port:port};if(token)config.sdk_token=token;
+  const m=await api('/api/muse',config);applyMuseConfig(m,true);$('museToken').value='';
+  say('museStatus',musePaired?'已保存。重新进入设备 Muse，按确定键重试连接。':'已保存。完成本页设置后，在手机 Muse 添加设备。');
+ }finally{museSaving=false;lockMuse()}
+}
+$('saveMuse').onclick=async()=>{try{await saveMuseConfig()}catch(e){say('museStatus',e.code==='muse_active'?'请先退出设备上的 Muse 应用，再保存配置。':e.message,true)}};
+function loadMuse(restore=false){
+ if(museSaving)return Promise.resolve(false);
+ if(museLoading)return museLoading;
+ museLoading=(async()=>{try{
+  const m=await api('/api/muse');applyMuseConfig(m,restore);if(restore)$('museToken').value='';
+  say('museStatus',restore?'已恢复设备中保存的配置，无需重新输入 Token。':'');return true;
+ }catch(e){
+  if(!museLoaded){$('museState').textContent='待读取';$('museSaved').textContent='尚未读取到设备配置，请重试。'}
+  $('retryMuse').hidden=false;say('museStatus','读取失败，设备中已保存的配置不会被清除。请重新读取。',true);return false;
+ }finally{museLoading=null;lockMuse()}})();
+ lockMuse();return museLoading;
+}
+$('retryMuse').onclick=()=>loadMuse();$('useSavedMuse').onclick=()=>loadMuse(true);
+$('museSection').ontoggle=()=>{if($('museSection').open&&!museLoaded)return loadMuse()};
+
+// Portrait cropping happens on the phone, preserving the device's small memory budget.
+const VP={w:144,h:207},PORTRAIT={w:96,h:138};let portraitPalette=[0x03120b,0x3a5b45,0x719c80,0xa8edbb],portraitStyles=[],portraitStyleInputs=[];let zoom=1,ox=0,oy=0,base=1,portrait=null,portraitSource=null,portraitSourceScale=1,portraitSampleCanvas=null,portraitSampleCtx=null,previewTimer=null,shareImg=null,imageLoading=0,portraitStyle=0,portraitSampleCache=null,portraitPreparedCache=null;
+const CARD_MAX=6,CARD_BYTES=24576;let cards=[],cardsDirty=false,cardsReady=false,cardBusy=false,replaceSlot=null,cardStorage=null;
+function clamp(){
+ if(!portrait)return;
+ const s=base*zoom,pv=$('pv');
+ ox=Math.min(0,Math.max(VP.w-portrait.naturalWidth*s,ox));
+ oy=Math.min(0,Math.max(VP.h-portrait.naturalHeight*s,oy));
+ if(pv._b!==base){pv._b=base;pv.style.width=portrait.naturalWidth*base+'px';pv.style.height=portrait.naturalHeight*base+'px'}
+ pv.style.transform=`translate3d(${ox}px,${oy}px,0) scale(${zoom})`;
+}
+function portraitPixels(){
+ const key=[zoom,ox,oy,base].join(',');if(portraitSampleCache?.image===portrait&&portraitSampleCache.key===key)return portraitSampleCache.data;
+ if(!portraitSampleCanvas){portraitSampleCanvas=document.createElement('canvas');portraitSampleCanvas.width=PORTRAIT.w;portraitSampleCanvas.height=PORTRAIT.h;portraitSampleCtx=portraitSampleCanvas.getContext('2d');portraitSampleCtx.imageSmoothingEnabled=true;portraitSampleCtx.imageSmoothingQuality='high'}
+ const src=portraitSource||portrait,k=portraitSource?portraitSourceScale:1,s=base*zoom;
+ portraitSampleCtx.clearRect?.(0,0,PORTRAIT.w,PORTRAIT.h);
+ portraitSampleCtx.drawImage(src,(-ox/s)*k,(-oy/s)*k,(VP.w/s)*k,(VP.h/s)*k,0,0,PORTRAIT.w,PORTRAIT.h);
+ const data=portraitSampleCtx.getImageData(0,0,PORTRAIT.w,PORTRAIT.h).data;portraitSampleCache={image:portrait,key,data};return data;
+}
+function portraitLocalContrast(lum,mask,w,h){
+ if(w<12||h<16)return lum;
+ const cols=3,rows=4,tw=w/cols,th=h/rows,maps=[];
+ for(let ty=0;ty<rows;ty++)for(let tx=0;tx<cols;tx++){
+  const hist=new Uint32Array(256);let count=0;
+  for(let y=Math.floor(ty*th);y<Math.floor((ty+1)*th);y++)for(let x=Math.floor(tx*tw);x<Math.floor((tx+1)*tw);x++){const p=y*w+x;if(mask[p]){hist[lum[p]]++;count++}}
+  const map=new Uint8Array(256);if(!count){for(let v=0;v<256;v++)map[v]=v;maps.push(map);continue}
+  const limit=Math.max(1,Math.floor(count*1.1/256));let excess=0;
+  for(let v=0;v<256;v++)if(hist[v]>limit){excess+=hist[v]-limit;hist[v]=limit}
+  const step=Math.floor(excess/256),rest=excess%256;let sum=0;
+  for(let v=0;v<256;v++){sum+=hist[v]+step+(Math.floor((v+1)*rest/256)>Math.floor(v*rest/256)?1:0);map[v]=Math.round(sum*255/count)}maps.push(map);
+ }
+ const out=new Uint8Array(lum.length);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const fx=Math.max(0,Math.min(cols-1,(x+.5)/tw-.5)),fy=Math.max(0,Math.min(rows-1,(y+.5)/th-.5)),a=Math.floor(fx),b=Math.floor(fy),c=Math.min(a+1,cols-1),d=Math.min(b+1,rows-1),dx=fx-a,dy=fy-b,p=y*w+x,v=lum[p];
+  const local=(maps[b*cols+a][v]*(1-dx)+maps[b*cols+c][v]*dx)*(1-dy)+(maps[d*cols+a][v]*(1-dx)+maps[d*cols+c][v]*dx)*dy;
+  out[p]=Math.round(v*.8+local*.2);
+ }return out;
+}
+function portraitBackgroundMask(data,w,h,removeBackground){
+ const count=w*h,background=new Uint8Array(count),mask=new Uint8Array(count);
+ for(let p=0;p<count;p++)if(data[p*4+3]<128)background[p]=1;
+ if(removeBackground){
+  const border=[];for(let x=0;x<w;x++){border.push(x,(h-1)*w+x)}for(let y=1;y<h-1;y++){border.push(y*w,y*w+w-1)}
+  const center=[0,1,2].map(c=>{const values=border.map(p=>data[p*4+c]).sort((a,b)=>a-b);return values[values.length>>1]});
+  const matches=p=>{const i=p*4;return data[i+3]>=128&&center.reduce((sum,c,k)=>sum+(c-data[i+k])**2,0)<=18*18*3};
+  if(border.filter(matches).length>=border.length*.6){
+   const queue=new Uint16Array(count);let head=0,tail=0;
+   const visit=p=>{if(!background[p]&&matches(p)){background[p]=1;queue[tail++]=p}};
+   border.forEach(visit);while(head<tail){const p=queue[head++],x=p%w;if(x)visit(p-1);if(x<w-1)visit(p+1);if(p>=w)visit(p-w);if(p<count-w)visit(p+w)}
+  }
+ }
+ for(let p=0;p<count;p++)if(!background[p])mask[p]=1;
+ return mask;
+}
+function portraitPrepare(data,w,h,removeBackground){
+ if(portraitPreparedCache?.data===data&&portraitPreparedCache.removeBackground===removeBackground&&portraitPreparedCache.w===w&&portraitPreparedCache.h===h)return portraitPreparedCache;
+ const range=portraitPrepare._r||(portraitPrepare._r=Float32Array.from({length:256},(_,i)=>Math.exp(-i*i/(2*24*24))));
+ let kDx=portraitPrepare._dx,kDy=portraitPrepare._dy,kSp=portraitPrepare._sp;
+ if(!kDx){kDx=portraitPrepare._dx=new Int8Array(25);kDy=portraitPrepare._dy=new Int8Array(25);kSp=portraitPrepare._sp=new Float32Array(25);let n=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){kDx[n]=dx;kDy[n]=dy;kSp[n]=Math.exp(-(dx*dx+dy*dy)/(2*1.2*1.2));n++}}
+ const count=w*h,mask=portraitBackgroundMask(data,w,h,removeBackground),lum=new Uint8Array(count),hist=new Uint32Array(256);
+ for(let p=0;p<count;p++){const i=p*4;lum[p]=(data[i]*77+data[i+1]*151+data[i+2]*28)>>8}
+ const smooth=new Uint8Array(count);let used=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(!mask[p])continue;let total=0,weight=0;const lp=lum[p];
+  for(let k=0;k<25;k++){const xx=x+kDx[k],yy=y+kDy[k];if(xx<0||xx>=w||yy<0||yy>=h)continue;const q=yy*w+xx;if(!mask[q])continue;const wt=kSp[k]*range[Math.abs(lum[q]-lp)];total+=lum[q]*wt;weight+=wt}
+  smooth[p]=Math.round(total/weight);hist[smooth[p]]++;used++;
+ }
+ const percentile=part=>{let n=0;for(let v=0;v<256;v++){n+=hist[v];if(n>=Math.max(1,used*part))return v}return 255};
+ let low=percentile(.02),high=percentile(.98);if(high-low<40){low=0;high=255}
+ for(let p=0;p<count;p++)smooth[p]=Math.max(0,Math.min(255,Math.round((smooth[p]-low)*255/(high-low))));
+ portraitPreparedCache={data,w,h,removeBackground,mask,gray:portraitLocalContrast(smooth,mask,w,h)};return portraitPreparedCache;
+}
+let portraitTexture=3;
+function portraitOriginalPixels(data,w,h,removeBackground,brightness,retention){
+ const mask=portraitBackgroundMask(data,w,h,removeBackground),count=w*h,rgb565=new Uint16Array(count),keep=retention/100;
+ for(let p=0;p<count;p++)if(mask[p]){
+  const i=p*4,r=data[i],g=data[i+1],b=data[i+2],y=(r*77+g*151+b*28)>>8,v=Math.max(0,Math.min(255,y+brightness));
+  const rr=Math.max(0,Math.min(255,Math.round(v+(r-y)*keep))),gg=Math.max(0,Math.min(255,Math.round(v+(g-y)*keep))),bb=Math.max(0,Math.min(255,Math.round(v+(b-y)*keep)));
+  rgb565[p]=((rr&0xf8)<<8)|((gg&0xfc)<<3)|(bb>>3);
+ }
+ return {rgb565,mask};
+}
+function portraitThemePixels(tone,mask,w,h,style,texture=portraitTexture){
+ const entry=portraitStyles.find(s=>s.id===style),colors=entry?.palette?.length===4?entry.palette:portraitPalette,palette=new Uint32Array(16),indices=new Uint8Array(tone.length),bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+ for(let i=0;i<4;i++)palette[i+1]=colors[i];
+ for(let p=0;p<tone.length;p++)if(mask[p]){
+  const x=p%w,y=(p/w)|0,t=(bayer[(y%4)*4+x%4]+.5)/16;
+  if(texture===1){const edge=(x>0&&!mask[p-1])||(x<w-1&&!mask[p+1])||(y>0&&!mask[p-w])||(y<h-1&&!mask[p+w]);indices[p]=.13+.78*(tone[p]/255)**.95>t||(edge&&(x+y)%3===0)?4:0}
+  else{const v=tone[p]+(texture===3?(t-.5)*34:0);indices[p]=(v<57?0:v<124?1:v<190?2:3)+1}
+ }
+ return {indices,palette};
+}
+function portraitPixelsForDevice(data,w,h,removeBackground,brightness,retention,style,texture=portraitTexture){
+ const {gray,mask}=portraitPrepare(data,w,h,removeBackground),tone=new Uint8Array(w*h);
+ for(let p=0;p<tone.length;p++)if(mask[p])tone[p]=Math.max(0,Math.min(255,gray[p]+brightness));
+ return portraitThemePixels(tone,mask,w,h,style,texture);
+}
+function portraitPacked(){
+ const retention=Math.max(0,Math.min(100,Math.round(Number($('portraitColor').value)||0))),count=PORTRAIT.w*PORTRAIT.h,removeBackground=$('portraitBackground').checked,brightness=Number($('portraitBrightness').value)||0;
+ if(portraitStyle===0){
+  const {rgb565,mask}=portraitOriginalPixels(portraitPixels(),PORTRAIT.w,PORTRAIT.h,removeBackground,brightness,retention),baseOff=8+count*2,packed=new Uint8Array(baseOff+(count>>3));
+  packed.set([80,84,51,55,0,retention,0,0]);
+  for(let p=0;p<count;p++){const v=rgb565[p];packed[8+p*2]=v&255;packed[9+p*2]=v>>8;if(mask[p])packed[baseOff+(p>>3)]|=128>>(p&7)}
+  return packed;
+ }
+ const {indices,palette}=portraitPixelsForDevice(portraitPixels(),PORTRAIT.w,PORTRAIT.h,removeBackground,brightness,retention,portraitStyle,portraitTexture),packed=new Uint8Array(40+count/2);
+ packed.set([80,84,51,54,portraitStyle,retention,0,0]);
+ for(let i=1;i<16;i++){const c=palette[i],v=((((c>>16)&0xf8)<<8)|(((c>>8)&0xfc)<<3)|((c&0xff)>>3));packed[8+(i-1)*2]=v&255;packed[9+(i-1)*2]=v>>8}
+ for(let p=0;p<count;p++)packed[40+(p>>1)]|=indices[p]<<(p&1?0:4);
+ return packed;
+}
+function portraitColor(packed,p){
+ let o=0;
+ if(packed[3]===55){
+  if(!(packed[8+PORTRAIT.w*PORTRAIT.h*2+(p>>3)]&(128>>(p&7))))return portraitPalette[0];
+  o=8+p*2;
+ }else{
+  const index=(packed[40+(p>>1)]>>(p&1?0:4))&15;
+  if(!index)return portraitPalette[0];
+  o=8+(index-1)*2;
+ }
+ const c=packed[o]|(packed[o+1]<<8),r=(c>>11)&31,g=(c>>5)&63,b=c&31;
+ return (Math.round(r*255/31)<<16)|(Math.round(g*255/63)<<8)|Math.round(b*255/31);
+}
+function previewPortrait(){if(typeof clearPreviewTimer==='function')clearPreviewTimer();$('binc')?.classList?.toggle('is-pending',false);if(!portrait)return;const packed=portraitPacked(),g=$('binc').getContext('2d'),o=g.createImageData(PORTRAIT.w,PORTRAIT.h);for(let p=0;p<PORTRAIT.w*PORTRAIT.h;p++){const color=portraitColor(packed,p),i=p*4;o.data[i]=color>>16;o.data[i+1]=(color>>8)&255;o.data[i+2]=color&255;o.data[i+3]=255}g.putImageData(o,0,0)}
+function renderPortraitStyles(){
+ const box=$('portraitStyles');if(!box)return;
+ const hex=v=>'#'+v.toString(16).padStart(6,'0');
+ box.replaceChildren();portraitStyleInputs=[];
+ for(const style of portraitStyles){
+  const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span'),dot=document.createElement('i'),name=document.createElement('b');
+  input.type='radio';input.name='portraitStyle';input.value=String(style.id);input.id='portraitStyle'+style.id;
+  input.checked=style.id===portraitStyle;
+  input.onchange=()=>{if(input.checked)setPortraitStyle(style.id)};
+  dot.style.background=style.id===0?'conic-gradient(#ff6b35,#fbbf24,#34d399,#38bdf8,#c084fc,#ff6b35)':`linear-gradient(135deg,${hex(style.palette[1])},${hex(style.palette[3])})`;
+  name.textContent=style.label;name.style.fontWeight='inherit';
+  text.appendChild(dot);text.appendChild(name);
+  label.appendChild(input);label.appendChild(text);box.appendChild(label);portraitStyleInputs.push(input);
+ }
+}
+function setPortraitStyle(value){
+ const id=Number(value),match=portraitStyles.find(style=>style.id===id);
+ portraitStyle=match?match.id:0;
+ for(const input of portraitStyleInputs)input.checked=Number(input.value)===portraitStyle;
+ const texRow=$('portraitTextureRow');if(texRow)texRow.hidden=portraitStyle===0;
+ const colorRow=$('portraitColorRow');if(colorRow)colorRow.hidden=portraitStyle>0;
+ previewPortrait();
+}
+function setPortraitTexture(value){
+ const id=Number(value);
+ portraitTexture=[1,2,3].includes(id)?id:3;
+ for(const [i,elId] of ['portraitTextureDot','portraitTextureFlat','portraitTextureHybrid'].entries()){const el=$(elId);if(el)el.checked=portraitTexture===i+1}
+ previewPortrait();
+}
+$('portraitBrightness').oninput=()=>schedulePreview(80);$('portraitBrightness').onchange=previewPortrait;
+$('portraitColor').oninput=()=>schedulePreview(80);$('portraitColor').onchange=previewPortrait;
+$('portraitBackground').onchange=previewPortrait;
+async function imageFile(input){const file=input.files[0];if(!file)return null;if(!file.size)throw new Error('图片文件为空，请重新选择。');if(file.size>20*1024*1024)throw new Error('图片超过 20 MB，请选择较小的图片。');const url=URL.createObjectURL(file);let timer;imageLoading++;try{const img=new Image();await new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(new Error('读取图片超时，请将图片保存到手机本地后重试。')),15000);img.onload=resolve;img.onerror=()=>reject(new Error('无法读取图片，请换一张 JPEG 或 PNG 图片。'));img.src=url});if(!img.naturalWidth||!img.naturalHeight)throw new Error('图片尺寸无效，请重新选择。');return img}catch(e){URL.revokeObjectURL(url);throw e}finally{clearTimeout(timer);imageLoading--}}
+for(const [i,elId] of ['portraitTextureDot','portraitTextureFlat','portraitTextureHybrid'].entries()){const el=$(elId);if(el)el.onchange=()=>{if(el.checked)setPortraitTexture(i+1)}}
+function clearPreviewTimer(){if(previewTimer){clearTimeout(previewTimer);previewTimer=null}}
+function schedulePreview(delay){if(!portrait)return;clearPreviewTimer();$('binc')?.classList?.toggle('is-pending',true);previewTimer=setTimeout(()=>{previewTimer=null;previewPortrait()},delay)}
+function preparePortraitSource(img){
+ const maxDim=Math.max(img.naturalWidth,img.naturalHeight);
+ if(maxDim<=960){portraitSource=img;portraitSourceScale=1;return}
+ const scale=960/maxDim,w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);
+ portraitSource=c;portraitSourceScale=w/img.naturalWidth;
+}
+async function selectPortrait(input){say('avatarStatus','正在读取图片…');try{const img=await imageFile(input);if(!img){say('avatarStatus',portrait?'已保留之前选择的人像。':'未选择图片。');return}if(portrait)URL.revokeObjectURL(portrait.src);portrait=img;preparePortraitSource(img);$('pv')._b=0;$('pv').src=img.src;base=Math.max(VP.w/img.naturalWidth,VP.h/img.naturalHeight);zoom=1;$('zm').value=100;syncStepSliders();ox=(VP.w-img.naturalWidth*base)/2;oy=(VP.h-img.naturalHeight*base)/2;clamp();previewPortrait();$('photoTools').hidden=false;say('avatarStatus','已选择，将在完成设置时保存。')}catch(e){input.value='';say('avatarStatus',e.message,true)}}
+function applyZoom(nextZoom,fx=VP.w/2,fy=VP.h/2){if(!portrait)return;const z=Math.max(1,Math.min(4,nextZoom));ox=fx-(fx-ox)*z/zoom;oy=fy-(fy-oy)*z/zoom;zoom=z;clamp()}
+$('zm').oninput=()=>{if(!portrait)return;applyZoom(Number($('zm').value)/100);schedulePreview(130)};
+$('zm').onchange=()=>{if(portrait)previewPortrait()};
+const vpPointers=new Map();let drag=null,pinch=null;
+function startPan(){if(vpPointers.size!==1){drag=null;return}const p=vpPointers.values().next().value;drag={x:p.x,y:p.y,ox,oy};pinch=null}
+function startPinch(){if(vpPointers.size<2){pinch=null;return}const [a,b]=[...vpPointers.values()],rect=$('vp').getBoundingClientRect?.()||{left:0,top:0};pinch={dist:Math.hypot(b.x-a.x,b.y-a.y)||1,zoom,ox,oy,mx:(a.x+b.x)/2-rect.left,my:(a.y+b.y)/2-rect.top};drag=null}
+$('vp').onpointerdown=e=>{if(!portrait)return;$('vp').setPointerCapture?.(e.pointerId);vpPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(vpPointers.size===1)startPan();else if(vpPointers.size===2)startPinch()};
+$('vp').onpointermove=e=>{if(!portrait||!vpPointers.has(e.pointerId))return;vpPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(vpPointers.size>=2&&pinch){const [a,b]=[...vpPointers.values()],rect=$('vp').getBoundingClientRect?.()||{left:0,top:0},mx=(a.x+b.x)/2-rect.left,my=(a.y+b.y)/2-rect.top,d=Math.hypot(b.x-a.x,b.y-a.y)||1,z=Math.max(1,Math.min(4,pinch.zoom*d/pinch.dist));ox=mx-(pinch.mx-pinch.ox)*z/pinch.zoom;oy=my-(pinch.my-pinch.oy)*z/pinch.zoom;zoom=z;clamp();$('zm').value=String(Math.round(zoom*10)*10);syncStepSliders();schedulePreview(130)}else if(drag){ox=drag.ox+e.clientX-drag.x;oy=drag.oy+e.clientY-drag.y;clamp()}};
+const vpEnd=e=>{if(!vpPointers.has(e.pointerId))return;vpPointers.delete(e.pointerId);if(vpPointers.size>=2)startPinch();else if(vpPointers.size===1){startPan();previewPortrait()}else if(drag||pinch){drag=null;pinch=null;previewPortrait()}};
+$('vp').onpointerup=vpEnd;$('vp').onpointercancel=vpEnd;
+function bindStepSlider(id){
+ const range=$(id),num=$(id+'Value'),ticks=$(id+'Ticks'),min=Number(range.min),max=Number(range.max),step=Number(range.step)||1,segments=(max-min)/step;
+ if(ticks&&ticks.replaceChildren&&segments>0){ticks.replaceChildren();for(let i=0;i<=segments;i++){const mark=document.createElement('i');mark.style.left=(i*100/segments)+'%';ticks.appendChild(mark)}}
+ const paint=()=>{num.value=range.value};
+ const apply=()=>{const raw=String(num.value).trim();if(!raw)return paint();let v=Number(raw);if(!Number.isFinite(v))return paint();const min=Number(range.min),max=Number(range.max),step=Number(range.step)||1;v=min+Math.round((v-min)/step)*step;v=Math.max(min,Math.min(max,v));if(String(v)!==range.value){range.value=String(v);range.oninput?.();range.onchange?.()}paint()};
+ num.onchange=apply;num.onblur=apply;
+ const base=range.oninput;range.oninput=e=>{base?.call(range,e);paint()};
+ paint();
+}
+for(const id of ['zm','portraitBrightness','portraitColor'])bindStepSlider(id);
+function syncStepSliders(){for(const id of ['zm','portraitBrightness','portraitColor']){const num=$(id+'Value');if(num)num.value=$(id).value}}
+function drawShare(){const c=$('sharec'),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,240,320);const scale=Math.min(240/shareImg.naturalWidth,320/shareImg.naturalHeight),w=Math.round(shareImg.naturalWidth*scale),h=Math.round(shareImg.naturalHeight*scale);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(shareImg,Math.floor((240-w)/2),Math.floor((320-h)/2),w,h)}
+function cardUrl(slot){return '/api/share?slot='+slot+'&t='+encodeURIComponent(window.__T||'')}
+function galleryUsage(){const total=cards.reduce((n,c)=>n+c.bytes,0);$('shareState').textContent=cards.length+' / '+CARD_MAX+' 张';$('cardUsage').textContent='已选 '+cards.length+' / '+CARD_MAX+' 张 · '+(total/1024).toFixed(1)+' / 144 KB'+(cardStorage?' · 设备剩余约 '+Math.floor(cardStorage.storage_free/1024)+' KB':'');}
+function renderCards(){$('sharePickLabel').textContent=cards.length===CARD_MAX?'图片已满，可移除或替换':'一次添加多张图片（还可添加 '+(CARD_MAX-cards.length)+' 张）';const list=$('cardList');list.replaceChildren();galleryUsage();if(!cards.length){const empty=document.createElement('p');empty.className='card-empty';empty.textContent='还没有名片图片。可以添加微信名片、联系方式或其它展示图片。';list.appendChild(empty)}for(const [i,card] of cards.entries()){const row=document.createElement('div');row.className='card-row';const img=document.createElement('img');img.className='card-thumb';img.alt='名片图片 '+(i+1);img.src=card.preview||cardUrl(card.slot);const meta=document.createElement('div');meta.className='card-meta';const title=document.createElement('p');title.textContent='第 '+(i+1)+' 张 · '+(card.bytes/1024).toFixed(1)+' KB'+(card.blob?' · 待保存':'');const actions=document.createElement('div');actions.className='card-actions';for(const [label,action,disabled] of [['替换',()=>chooseReplacement(card.slot),false],['上移',()=>moveCard(i,-1),i===0],['下移',()=>moveCard(i,1),i===cards.length-1],['移除',()=>removeCard(i),false]]){const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-label',label+'第 '+(i+1)+' 张图片');button.disabled=disabled||cardBusy||$('save').disabled;if(label==='移除')button.className='remove';button.onclick=action;actions.appendChild(button)}meta.appendChild(title);meta.appendChild(actions);row.appendChild(img);row.appendChild(meta);list.appendChild(row)}}
+function chooseReplacement(slot){if(cardBusy||$('save').disabled)return;replaceSlot=slot;$('shareReplace').value='';$('shareReplace').click();say('shareStatus','请选择 1 张图片替换当前图片；批量添加请使用上面的多选入口。')}
+function moveCard(i,delta){if(cardBusy||$('save').disabled||i+delta<0||i+delta>=cards.length)return;[cards[i],cards[i+delta]]=[cards[i+delta],cards[i]];cardsDirty=true;renderCards();say('shareStatus','顺序已调整，将在完成设置时保存。')}
+function removeCard(i){if(cardBusy||$('save').disabled)return;const [card]=cards.splice(i,1);if(card.preview)URL.revokeObjectURL(card.preview);cardsDirty=true;renderCards();say('shareStatus','已从待保存列表移除。点击完成设置后生效。')}
+async function selectShare(input){
+ if(cardBusy||$('save').disabled)return;
+ if(!cardsReady){say('shareStatus','请先读取设备图片列表，刷新页面后重试。',true);return}
+ const files=Array.from(input.files||[]);
+ if(!files.length){say('shareStatus',cards.length?'已保留之前选择的名片。':'未收到图片，请重试；若仍无效，请在 Safari 打开 http://192.168.4.1 后选择手机本地的 JPEG 或 PNG 图片。',!cards.length);return}
+ const replacement=input===$('shareReplace')?replaceSlot:null;replaceSlot=null;
+ if(replacement!==null&&files.length!==1){say('shareStatus','替换时请只选择 1 张图片。',true);return}
+ if(replacement===null&&cards.length+files.length>CARD_MAX){say('shareStatus','最多保存 6 张图片，请减少选择数量或先移除图片。',true);return}
+ cardBusy=true;renderCards();
+ try{
+  for(const [i,file] of files.entries()){
+   const position=(i+1)+' / '+files.length;
+   say('shareStatus','正在读取 '+position+' 张…');
+   if(file.type&&!file.type.startsWith('image/'))throw new Error('请选择 JPEG、PNG 或 WebP 图片，不支持文档或视频。');
+   shareImg=await imageFile({files:[file]});
+   try{
+    drawShare();say('shareStatus','正在压缩 '+position+' 张…');
+    const blob=await shareBlob();
+    const slot=replacement===null?Array.from({length:CARD_MAX},(_,n)=>n).find(n=>!cards.some(c=>c.slot===n)):replacement;
+    const at=cards.findIndex(c=>c.slot===slot),card={slot,blob,bytes:blob.size,preview:URL.createObjectURL(blob)};
+    if(at>=0){if(cards[at].preview)URL.revokeObjectURL(cards[at].preview);cards[at]=card}else cards.push(card);
+    cardsDirty=true;$('sharec').hidden=false;
+   }finally{if(shareImg)URL.revokeObjectURL(shareImg.src);shareImg=null}
+  }
+  say('shareStatus','已选择并压缩，将在完成设置时保存。');
+ }catch(e){say('shareStatus',e.message+' 已成功压缩的图片会保留。',true)}
+ finally{cardBusy=false;renderCards()}
+}
+async function loadCards(){try{const data=await api('/api/cards');if(!Array.isArray(data.images)||data.images.length>CARD_MAX||data.images.some(c=>!Number.isInteger(c.slot)||c.slot<0||c.slot>=CARD_MAX||!Number.isInteger(c.bytes)||c.bytes<0||c.bytes>CARD_BYTES)||new Set(data.images.map(c=>c.slot)).size!==data.images.length)throw new Error('invalid gallery');if(cards.some(c=>c.preview))for(const c of cards)if(c.preview)URL.revokeObjectURL(c.preview);cards=data.images.map(c=>({slot:c.slot,bytes:c.bytes,blob:null,preview:null}));cardStorage=data;cardsDirty=false;cardsReady=true;renderCards()}catch(e){cardsReady=false;say('shareStatus','无法读取图片列表，请刷新重试；已有图片不会被改动。',true)}}
+async function saveCards(){if(!cardsDirty)return;if(!cardsReady)throw new Error('图片列表未读取，请刷新后重试。');for(const [i,card] of cards.entries())if(card.blob){say('saveStatus','正在保存名片 '+(i+1)+' / '+cards.length+'…');await api('/api/share?slot='+card.slot,card.blob);card.blob=null;}await api('/api/cards',{order:cards.map(c=>c.slot)});cardsDirty=false;for(const c of cards){if(c.preview)URL.revokeObjectURL(c.preview);c.preview=null;}renderCards()}
+
+// Keep file inputs native: deferred .click() can lose the user gesture, and
+// showPicker() is not available in every browser used on the device's HTTP AP.
+// No accept filter on the fallback lets phones use their document provider
+// when the image/gallery provider cannot open. Both paths decode an image.
+for(const [id,status,select,selected] of [['file','avatarStatus',selectPortrait,()=>portrait],['fileFallback','avatarStatus',selectPortrait,()=>portrait],['shareFile','shareStatus',selectShare,()=>cards.length],['shareFileFallback','shareStatus',selectShare,()=>cards.length],['shareReplace','shareStatus',selectShare,()=>cards.length]]){const input=$(id);input.onclick=()=>{if(id.startsWith('share')){if(cardBusy||$('save').disabled)return;input.value=''}if(id==='shareFile'||id==='shareFileFallback'){replaceSlot=null;say(status,'正在打开多选入口，可长按图片后勾选多张。若相册只能单选，请改用文件多选。')}else say(status,id==='shareReplace'?'正在选择替换图片（单张）。':'正在打开选择器。若没有弹出，请展开“从文件选择”使用备用入口。')};input.onchange=()=>select(input);input.oncancel=()=>{if(id.startsWith('share'))replaceSlot=null;say(status,selected()?'已保留之前选择的图片。':'未选择图片，可重试或使用备用入口。')}}
+async function shareBlob(){
+ for(const quality of [.86,.78,.68,.58,.48,.38,.28]){
+  const blob=await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error('图片压缩超时，请重新选择；若仍无效，请在 Safari 打开 http://192.168.4.1 后重试。')),10000);
+   try{$('sharec').toBlob(value=>{clearTimeout(timer);resolve(value)},'image/jpeg',quality)}catch(e){clearTimeout(timer);reject(new Error('无法压缩图片，请换一张本地 JPEG 或 PNG 图片。'))}
+  });
+  if(!blob||!blob.size)throw new Error('图片压缩失败，请换一张本地 JPEG 或 PNG 图片。');
+  if(blob.type!=='image/jpeg')throw new Error('浏览器未能生成 JPEG 图片，请在 Safari 打开 http://192.168.4.1 后重试。');
+  if(blob.size<=CARD_BYTES)return blob;
+ }
+ throw new Error('名片图片过于复杂，压缩后仍较大，请换一张图片。');
+}
+async function save(){if(imageLoading||cardBusy){say('saveStatus','图片还在读取，请稍等。',true);return}if(!verified&&!hasSaved){step(1);say('networkStatus','请先连接 Wi-Fi。',true);return}let selected;try{selected=selectedCityProfile()}catch(e){say('saveStatus',e.message,true);return}const profile={name:$('name').value,signature:$('sig').value,address:loadedProfile.address||'',...selected};for(const [key,max] of [['name',31],['signature',95],['address',127],['city',47],['region',31],['radio_city',47],['lat',15],['lon',15]])if(bytes(profile[key])>max){say('saveStatus','有一项内容过长，请缩短后再保存。',true);return}$('save').disabled=true;$('back').disabled=true;try{renderCards();if(pendingMuseConfig()){say('saveStatus','正在保存 Muse 配置…');await saveMuseConfig(true)}say('saveStatus','正在保存个人资料…');await api('/api/profile',profile);if(portrait){say('saveStatus','正在保存人像…');await api('/api/avatar',portraitPacked())}await saveCards();say('saveStatus','正在完成设置…');await api('/api/finish',{});$('doneName').textContent=profile.name||'AI 护照';$('doneSummary').textContent='个人资料'+(portrait?'、人像':'')+(cards.length?'、'+cards.length+' 张彩色名片':'')+'已保存';step(3)}catch(e){say('saveStatus',e.message+' 尚未完成的内容可再次保存。',true)}finally{$('save').disabled=false;$('back').disabled=false;renderCards()}}
+$('save').onclick=()=>{cancelLocation();return save()};
+async function load(){try{const [profile,state]=await Promise.all([api('/api/profile'),api('/api/setup')]);await loadCities();for(const [id,key] of [['name','name'],['sig','signature']])$(id).value=profile[key]||'';if(Array.isArray(profile.portrait_palette)&&profile.portrait_palette.length===4)portraitPalette=profile.portrait_palette;if(Array.isArray(profile.portrait_styles)){portraitStyles=profile.portrait_styles.filter(style=>style&&Number.isInteger(style.id)&&style.id>=0&&style.id<16&&typeof style.label==='string'&&style.label&&Array.isArray(style.palette)&&style.palette.length===4&&style.palette.every(Number.isInteger))}renderPortraitStyles();setPortraitStyle(portraitStyle);restoreCity(profile);$('avatarState').textContent=profile.avatar?'已有，可替换':'可稍后上传';await loadCards();hasSaved=state.saved_network;$('reuse').hidden=!hasSaved;$('keepSaved').hidden=!hasSaved;$('savedField').hidden=!hasSaved;const selected=$('savedNetwork').value;$('savedNetwork').replaceChildren(new Option('自动选择附近已保存的网络',''));for(const name of state.saved_networks||[])$('savedNetwork').add(new Option(name,name));if((state.saved_networks||[]).includes(selected))$('savedNetwork').value=selected;$('connect').disabled=false;say('networkStatus','');if(state.finishing){step(3);return}if(state.state==='connected')networkReady('已连接 '+state.ssid);else if(state.state==='connecting'){lockNetwork(true);polls=0;pollTimer=setTimeout(poll,1000)}await scan()}catch(e){say('networkStatus','无法读取设备。请确认手机已连接设备热点，然后刷新页面。',true)}}
+$('copyVoiceTutorial').onclick=async()=>{
+ const link=$('voiceTutorialLink'),url='https://github.com/manchunx7-bit/passport-os';
+ let copied=false;
+ if(window.isSecureContext&&navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(url);copied=true}catch(e){}}
+ if(!copied){
+  link.value=url;link.hidden=false;link.focus();link.select();link.setSelectionRange(0,url.length);
+  try{copied=document.execCommand('copy')}catch(e){}
+ }
+ link.hidden=copied;
+ say('voiceCopyStatus',copied?'教程链接已复制，请在电脑打开。':'请长按链接复制，再在电脑打开。');
+ if(!copied){link.focus();link.select();link.setSelectionRange(0,url.length)}
+};
+load().finally(()=>loadMuse());
+</script></body></html>
