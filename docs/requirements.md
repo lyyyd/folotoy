@@ -114,6 +114,7 @@ folotoy/                    ← 顶层 workspace（本仓库：蓝图/文档/跨
 | 成长记录 | 照片/视频元数据管理，文件存 MinIO（S3 兼容），APP 经预签名 URL 直传 |
 | ASR/TTS 编排 | 语音识别与合成：优先云 API（阿里/豆包/讯飞），保留自部署（FunASR/CosyVoice）选项 |
 | 设备管理 | 绑定、在线状态、配置下发、OTA |
+| **智能体控制台（自建 Web）** | 对标 xiaozhi.me 控制台但完全自建：Agent 人格/Prompt 编排、模型渠道与 key 管理（DeepSeek/豆包/Qwen，加密落库）、音色与语速、记忆查看与编辑（家长嘱托）、设备绑定与在线状态、会话记录。数据全部留在自有服务器，不经任何第三方 SaaS |
 
 ### 6.2 技术选型（建议）
 
@@ -170,7 +171,7 @@ conversation(会话) 1─n message（关联 child/device，留存策略可配）
 | **M0 蓝图** ✅ | 本文档评审通过；环境准备（ESP-IDF、阿里云、LLM key） | requirements.md |
 | **M1 聊天 MVP** | 设备配网绑定 → 按键/语音触发 → 云端 ASR→LLM(DeepSeek)→TTS → 设备流式播放；服务端最小 Harness + 单 Provider | 设备固件 `full.bin` + server MVP |
 | **M2 设备工具化** | 语音控制音量/亮度/恢复出厂（需确认）、天气时钟屏、打断体验优化 | 固件+工具调用协议 |
-| **M3 账号与记忆** | 家庭账号体系、记忆模块上线、对话按孩子维度沉淀 | server + 记忆 API |
+| **M3 账号与记忆** | 家庭账号体系、记忆模块上线、对话按孩子维度沉淀；**自建智能体控制台 v1**（Agent 人格/模型 key/音色配置 + 记忆查看，对标 xiaozhi.me 但数据自有） | server + 记忆 API + 控制台 |
 | **M4 APP 作业闭环** | Flutter APP：作业录入、复习计划、嘱托记忆 | APP 内测版 |
 | **M5 成长记录** | 照片/视频上传 MinIO、时间线 | APP + MinIO |
 | **M6 学习深化** | 汉字学习、英语跟读、故事推荐个性化 | 固件 + 学习内容服务 |

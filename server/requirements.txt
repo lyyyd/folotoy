@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+websockets
+pydantic
+pydantic-settings
+pytest
+pytest-asyncio
+httpx
+openai>=1.0
+volcengine-python-sdk[ark]>=5.0.52
