@@ -1,0 +1,10 @@
+# ai-passport 已转为自有代码（2026-11-29 起脱离上游独立迭代），纳入本仓库追踪
+# server/ 与 app/ 是独立 git 工程，不在本仓库追踪（防嵌套仓库）
+server/
+app/
+# 社区参考固件（passport-os），独立克隆只读参考
+passport-os/
+
+# macOS / 编辑器
+.DS_Store
+.vscode/

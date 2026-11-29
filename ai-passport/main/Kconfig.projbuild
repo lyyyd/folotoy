@@ -1,0 +1,26 @@
+menu "Companion App (child voice companion)"
+
+    config COMPANION_WIFI_SSID
+        string "Wi-Fi SSID (2.4 GHz)"
+        default ""
+        help
+            M1 开发期凭证经 Kconfig 注入;为空则保持未连接(界面提示"未连接")。
+            禁止在默认值中提交真实凭证。
+
+    config COMPANION_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+
+    config COMPANION_SERVER_URL
+        string "Companion server WebSocket URL"
+        default "ws://192.168.1.100:8100/ws/device"
+        help
+            契约 §1:端点 /ws/device;生产环境使用 wss://。
+
+    config COMPANION_DEVICE_TOKEN
+        string "Device token"
+        default "dev-token"
+        help
+            M1 开发期固定测试令牌(契约 §1);正式令牌体系在 M3 落地。
+
+endmenu
