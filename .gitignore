@@ -6,3 +6,7 @@ passport-os/
 # macOS / 编辑器
 .DS_Store
 .vscode/
+
+# xiaozhi-esp32-server 参考库:大二进制资产不进仓(上游可随时重下)
+xiaozhi-esp32-server/main/digital-human/
+xiaozhi-esp32-server/main/manager-web/public/generator/
