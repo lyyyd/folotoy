@@ -197,3 +197,9 @@ uploadfile
 main/digital-human/wakeword_runtime/models
 main/digital-human/wakeword_runtime/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01
 sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01.tar.bz2
+
+# 自有维护补充:恢复被上游 *.json/.env 规则误伤的源码文件(已核实无密钥)
+!main/manager-web/jsconfig.json
+!main/manager-web/package-lock.json
+!main/manager-web/.env
+!main/manager-web/.env.development
